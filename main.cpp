@@ -2,11 +2,16 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
+#include <iomanip>
+
+#include "CPUMonitor.h"
 
 int main() {
     try {
         Terminal term;
         term.clearScreen();
+
+        CPUMonitor cpu{};
 
         const int REFRESH_RATE_MS = 1000;
         auto last_update = std::chrono::steady_clock::now();
@@ -19,8 +24,11 @@ int main() {
             auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_update).count();
 
             if (elapsed >= REFRESH_RATE_MS || needs_redraw) {
+                cpu.update();
                 term.clearScreen();
-                std::cout << "CPU: 12% | RAM: 4GB/16GB (Updated every second)\r\n";
+
+                std::cout << "CPU: "
+                << std::fixed << std::setprecision(1) << cpu.getUsage() << "\r\n";
                 std::cout << "Press 'q' to quit, 'a' to sort...\r\n";
 
                 last_update = std::chrono::steady_clock::now();
